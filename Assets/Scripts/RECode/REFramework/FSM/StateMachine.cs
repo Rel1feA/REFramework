@@ -21,8 +21,10 @@ namespace RECode.REFramework
             State<T> state = currentState.ChangeState();
             if (state == null) return;
             currentState.ExitState();
+            Debug.Log($"[FSM] Exit State:{currentState}");
             currentState = state;
             currentState.EnterState();
+            Debug.Log($"[FSM] Enter State:{currentState}");
         }
     }
 }

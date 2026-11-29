@@ -71,7 +71,7 @@ namespace RECode.REFramework
                 }
                 else
                 {
-                    Debug.LogError($"事件 {name} 类型不匹配，期望有参数事件，但添加的是无参事件");
+                    Debug.LogError($"[EventCenter]事件 {name} 类型不匹配，期望有参数事件，但添加的是无参事件");
                 }
             }
             else
@@ -90,7 +90,7 @@ namespace RECode.REFramework
                 }
                 else
                 {
-                    Debug.LogError($"事件 {name} 类型不匹配，期望无参数事件，但添加的是有参事件");
+                    Debug.LogError($"[EventCenter]事件 {name} 类型不匹配，期望无参数事件，但添加的是有参事件");
                 }
             }
             else
@@ -113,7 +113,7 @@ namespace RECode.REFramework
                 }
                 else
                 {
-                    Debug.LogError($"事件 {name} 类型不匹配，期望有参数事件，但移除的是无参事件");
+                    Debug.LogError($"[EventCenter]事件 {name} 类型不匹配，期望有参数事件，但移除的是无参事件");
                 }
             }
         }
@@ -132,7 +132,7 @@ namespace RECode.REFramework
                 }
                 else
                 {
-                    Debug.LogError($"事件 {name} 类型不匹配，期望无参数事件，但移除的是有参事件");
+                    Debug.LogError($"[EventCenter]事件 {name} 类型不匹配，期望无参数事件，但移除的是有参事件");
                 }
             }
         }
@@ -144,7 +144,7 @@ namespace RECode.REFramework
                 if (info is FuncInfo<T> funcInfo)
                     funcInfo.func+= func;
                 else
-                    Debug.LogError($"委托 {name} 类型不匹配，期望条件事件");
+                    Debug.LogError($"[EventCenter]委托 {name} 类型不匹配，期望条件事件");
             }
             else
             {

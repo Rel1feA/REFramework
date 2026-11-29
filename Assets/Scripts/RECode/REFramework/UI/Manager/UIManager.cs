@@ -99,6 +99,7 @@ namespace RECode.REFramework
                 panel.ShowMe();
                 panelDic.Add(panelName, panel);
                 panelStack.Push(panelName);
+                Debug.Log($"[UIManager]Show Panel{panelName}");
                 //处理面板完成后的逻辑
                 if (callback != null)
                 {
@@ -116,6 +117,7 @@ namespace RECode.REFramework
             if (panelDic.ContainsKey(panelName))
             {
                 panelDic[panelName].HideMe();
+                Debug.Log($"[UIManager]Hide Panel{panelName}");
                 panelDic.Remove(panelName);
             }
         }
@@ -199,7 +201,6 @@ namespace RECode.REFramework
             entry.callback.AddListener(callback);
             trigger.triggers.Add(entry);
         }
-
     }
    
 }
