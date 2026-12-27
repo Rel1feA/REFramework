@@ -444,7 +444,7 @@ AudioManager.Instance.ChangeValue(0.5f, "MasterVolume"); // 需先在 AudioMixer
 
 ## UI 框架
 
-`UIManager` 负责面板的加载、显示、隐藏与层级管理，`BasePanel` 提供子控件自动查找。
+`UIManager` 负责面板的加载、显示、隐藏与层级管理，`BasePanel` 负责面板配置和生命周期。
 
 ### 准备
 
@@ -454,7 +454,18 @@ AudioManager.Instance.ChangeValue(0.5f, "MasterVolume"); // 需先在 AudioMixer
 - `DynamicCanvas`（动态 Canvas）
 - `EventSystem`
 
-面板预制体放在 `Assets/Resources/UI/Panels/` 下，并挂一个继承自 `BasePanel` 的脚本。
+面板预制体放在 `Assets/Resources/UI/Panels/` 下。根节点使用 `RectTransform` 并挂一个继承自 `BasePanel` 的脚本。显示时根节点会拉伸铺满目标层级，固定尺寸弹窗请放在根节点下的子物体上。
+
+在面板预制体的 Inspector 中设置两个独立选项。
+
+| 配置 | 行为 |
+| --- | --- |
+| Allow Multiple | 默认不勾选。同名并发请求共享一次异步加载。未勾选时复用同一个显示实例，勾选后每次打开都获得独立实例。 |
+| Close Mode → Destroy | 默认值。关闭时销毁，下次创建新实例。 |
+| Close Mode → Hide | 关闭时停用，保留在原层级。下次打开时复用并重新设置层级。 |
+| Close Mode → Pool | 关闭时停用，移入 UIManager 的专用池。再次打开时按面板名复用。 |
+
+两种复用模式都需要在 `ShowMe()` 刷新本次数据、在 `HideMe()` 清理临时监听和动画。切换业务场景时可用 `ClearPanelCache()` 释放所有未显示的缓存实例。
 
 ### 使用
 
@@ -465,22 +476,31 @@ UIManager.Instance.ShowPanel<MainPanel>("MainPanel", E_UI_Canvas.Static, E_UI_La
     // 面板创建完成后的回调
 });
 
-UIManager.Instance.HidePanel("MainPanel");           // 隐藏面板
-UIManager.Instance.HideFinallyShowPanel();           // 按打开顺序关闭最后一个
-MainPanel panel = UIManager.Instance.GetPanel<MainPanel>("MainPanel"); // 获取已显示面板
+// 以下操作按需单独调用
+var current = UIManager.Instance.GetPanel<MainPanel>("MainPanel"); // 最近显示的同名实例
+var state = UIManager.Instance.GetPanelState("MainPanel"); // 尚未创建实例时可查询 Loading
+current?.Close();                                  // 只关闭此实例
+UIManager.Instance.HidePanel("MainPanel");         // 取消同名待处理请求并关闭最近显示的同名实例
+UIManager.Instance.HideFinallyShowPanel();         // 关闭最近显示且尚未关闭的面板
 ```
+
+单实例重复打开时需使用相同的组件类型和层级。成功回调可能同步执行（已有实例或命中缓存），加载失败、配置冲突或请求取消时不会执行。多实例面板建议保存回调返回的引用，通过 `panel.Close()` 或 `UIManager.Instance.HidePanel(panel)` 精确关闭。
 
 ### BasePanel
 
-`BasePanel` 会自动收集子节点上的 `Button` / `Image` / `Text` / `Slider`，通过控件名快速获取：
+`BasePanel` 不再运行时扫描子节点控件。建议在子类中使用 `[SerializeField]` 直接引用控件，再在 Inspector 中拖拽赋值。这样可以减少运行时查找，也能在编辑器中直接看到面板依赖的控件。业务代码通过 `Close()` 发起关闭，`HideMe()` 是关闭过程中由管理器调用的生命周期方法。
 
 ```csharp
+using UnityEngine.UI;
+
 public class MainPanel : BasePanel
 {
-    public override void ShowMe()
+    [SerializeField]
+    private Button startButton;
+
+    private void Awake()
     {
-        Button startBtn = GetControl<Button>("StartButton");
-        startBtn.onClick.AddListener(OnStartClick);
+        startButton.onClick.AddListener(OnStartClick);
     }
 
     private void OnStartClick() { /* ... */ }

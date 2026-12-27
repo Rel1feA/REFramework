@@ -4,8 +4,8 @@ using UnityEngine;
 
 public class Test : MonoBehaviour
 {
-    private void Awake()
+    private void OnTriggerEnter2D(Collider2D collision)
     {
-        Debug.Log("This Scene Completed" + Time.frameCount);
+        Debug.Log("Trigger Enter");
     }
 }

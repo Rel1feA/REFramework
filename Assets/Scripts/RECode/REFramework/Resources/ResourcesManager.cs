@@ -30,9 +30,15 @@ namespace RECode.REFramework
             MonoController.Instance.StartCoroutine(ReallyLoadAsync(path, callback));
         }
 
+        /// <summary>仅加载资产。调用方可在实例化前读取预制体配置。</summary>
+        public ResourceRequest LoadAssetAsync<T>(string path) where T : Object
+        {
+            return Resources.LoadAsync<T>(path);
+        }
+
         private IEnumerator ReallyLoadAsync<T>(string path, UnityAction<T> callback) where T : Object
         {
-            ResourceRequest r = Resources.LoadAsync<T>(path);
+            ResourceRequest r = LoadAssetAsync<T>(path);
             yield return r;
             if (r.asset is GameObject)
             {

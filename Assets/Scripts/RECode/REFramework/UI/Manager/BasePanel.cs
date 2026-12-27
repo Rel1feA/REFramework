@@ -1,66 +1,57 @@
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.UI;
 
 namespace RECode.REFramework
 {
+    public enum PanelState
+    {
+        None,
+        Loading,
+        Showing,
+        Visible,
+        Hiding,
+        Hidden,
+        Destroyed
+    }
+
+    public enum PanelCloseMode
+    {
+        Hide,
+        Destroy,
+        Pool
+    }
+
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(RectTransform))]
     public class BasePanel : MonoBehaviour
     {
-        private Dictionary<string, List<UIBehaviour>> controlDic = new Dictionary<string, List<UIBehaviour>>();
+        [Header("面板配置")]
+        [SerializeField, Tooltip("允许同时打开多个同名面板")]
+        private bool allowMultiple;
 
-        protected virtual void Awake()
+        [SerializeField, Tooltip("Hide 保留在原层级，Destroy 销毁，Pool 回收到 UI 对象池")]
+        private PanelCloseMode closeMode = PanelCloseMode.Destroy;
+
+        public bool AllowMultiple => allowMultiple;
+        public PanelCloseMode CloseMode => closeMode;
+        public PanelState State { get; internal set; }
+        public string PanelName { get; internal set; }
+
+        /// <summary>只关闭当前实例。实际隐藏、销毁或回收由 UIManager 处理。</summary>
+        public void Close()
         {
-            FindChildrenControl<Button>();
-            FindChildrenControl<Image>();
-            FindChildrenControl<Text>();
-            FindChildrenControl<Slider>();
+            if (UIManager.Instance != null) UIManager.Instance.HidePanel(this);
         }
 
-        private void FindChildrenControl<T>() where T : UIBehaviour
-        {
-            T[] controls = GetComponentsInChildren<T>();
-            string objName;
-            for (int i = 0; i < controls.Length; i++)
-            {
-                objName = controls[i].gameObject.name;
-                if (controlDic.ContainsKey(objName))
-                {
-                    controlDic[objName].Add(controls[i]);
-                }
-                else
-                {
-                    controlDic.Add(controls[i].gameObject.name, new List<UIBehaviour> { controls[i] });
-                }
-            }
-        }
+        /// <summary>每次显示时调用。控件引用建议在子类 Awake() 中完成一次性绑定。</summary>
+        public virtual void ShowMe() { }
 
-        protected T GetControl<T>(string objName) where T : UIBehaviour
-        {
-            if (controlDic.ContainsKey(objName))
-            {
-                for (int i = 0; i < controlDic[objName].Count; i++)
-                {
-                    if (controlDic[objName][i] is T)
-                    {
-                        return controlDic[objName][i] as T;
-                    }
-                }
-            }
-            return null;
-        }
+        /// <summary>每次关闭时调用，用于清理本次显示的订阅与动画。</summary>
+        public virtual void HideMe() { }
 
-        public virtual void ShowMe()
+        protected virtual void OnDestroy()
         {
-
-        }
-        public virtual void HideMe()
-        {
-            Destroy(gameObject);
+            State = PanelState.Destroyed;
+            if (UIManager.Instance != null) UIManager.Instance.ForgetPanel(this);
         }
     }
-    
 }
-
-
